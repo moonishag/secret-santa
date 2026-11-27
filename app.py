@@ -1,50 +1,47 @@
+import streamlit as st
 import random
 
-# Ask how many people are participating
-n = int(input("How many participants? "))
+# App title
+st.title("🎄 Secret Santa Generator")
 
-# Create an empty list for the names
-names = []
+# Collect participant names
+text = st.text_area("Enter names separated by commas")
+names = [name.strip() for name in text.split(",")]
 
-# Ask each participant's name
-for i in range(n):
-    name = input("Enter a name: ").strip()
-    names.append(name)
+# Draw names
+if st.button("🎁 Draw names"):
 
-# Check that there are at least two unique names
-if n < 2 or "" in names or len(set(names)) != n:
-    print("Please enter at least two different, non-empty names.")
+    # Validate names
+    if len(names) < 2 or "" in names or len(set(names)) != len(names):
+        st.error("Enter at least two unique names.")
 
-else:
-    # Create a copy of the list
-    receivers = names.copy()
+    else:
+        receivers = names.copy()
+        random.shuffle(receivers)
 
-    # Randomly shuffle the receivers
-    random.shuffle(receivers)
+        # Prevent self-matching
+        valid = False
 
-    # Check if anyone is assigned to themselves
-    valid = False
+        while valid == False:
+            valid = True
 
-    while valid == False:
-        valid = True
+            for i in range(len(names)):
+                if names[i] == receivers[i]:
+                    valid = False
 
-        for i in range(n):
-            if names[i] == receivers[i]:
-                valid = False
+            if valid == False:
+                random.shuffle(receivers)
 
-        # Shuffle again if there is a self-match
-        if valid == False:
-            random.shuffle(receivers)
+        # Create dictionary
+        assignments = {}
 
-    # Create an empty dictionary
-    assignments = {}
+        for i in range(len(names)):
+            assignments[names[i]] = receivers[i]
 
-    # Assign each person a receiver
-    for i in range(n):
-        assignments[names[i]] = receivers[i]
+        # Display results
+        st.subheader("Secret Santa Results")
 
-    # Display the final assignments
-    print("\nSecret Santa Results:")
+        for name in assignments:
+            st.write(name, "→", assignments[name])
 
-    for name in assignments:
-        print(name, "→", assignments[name])
+        st.success("Happy holidays! 🎄")
